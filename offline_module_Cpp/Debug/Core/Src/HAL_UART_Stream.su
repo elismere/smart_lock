@@ -1,0 +1,9 @@
+../Core/Inc/HAL_UART_Stream.h:19:13:Stream::~Stream()	16	static
+../Core/Inc/HAL_UART_Stream.h:19:13:virtual Stream::~Stream()	16	static
+../Core/Inc/HAL_UART_Stream.h:17:7:constexpr Stream::Stream()	16	static
+../Core/Src/HAL_UART_Stream.cpp:13:1:HAL_UART_Stream::HAL_UART_Stream(UART_HandleTypeDef*)	16	static
+../Core/Src/HAL_UART_Stream.cpp:21:5:virtual int HAL_UART_Stream::available()	16	static
+../Core/Src/HAL_UART_Stream.cpp:29:5:virtual int HAL_UART_Stream::read()	24	static
+../Core/Src/HAL_UART_Stream.cpp:43:8:virtual size_t HAL_UART_Stream::write(uint8_t)	16	static
+../Core/Inc/HAL_UART_Stream.h:27:7:HAL_UART_Stream::~HAL_UART_Stream()	16	static
+../Core/Inc/HAL_UART_Stream.h:27:7:virtual HAL_UART_Stream::~HAL_UART_Stream()	16	static

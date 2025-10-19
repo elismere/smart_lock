@@ -1,0 +1,17 @@
+../Core/Inc/HAL_UART_Stream.h:19:13:Stream::~Stream()	16	static
+../Core/Inc/HAL_UART_Stream.h:19:13:virtual Stream::~Stream()	16	static
+../Core/Src/main.cpp:66:5:int main()	16	static
+../Core/Src/main.cpp:147:6:void unlockDoor(const char*)	32	static
+../Core/Src/main.cpp:175:6:void SystemClock_Config()	72	static
+../Core/Src/main.cpp:215:13:void MX_I2C1_Init()	8	static
+../Core/Src/main.cpp:249:13:void MX_USART1_UART_Init()	8	static
+../Core/Src/main.cpp:282:13:void MX_USART3_UART_Init()	8	static
+../Core/Src/main.cpp:315:13:void MX_GPIO_Init()	40	static
+../Core/Src/main.cpp:353:9:uint8_t getFingerprintID()	16	static
+../Core/Src/main.cpp:379:6:void Error_Handler()	4	static,ignoring_inline_asm
+../Core/Src/main.cpp:388:1:void __static_initialization_and_destruction_0()	8	static
+../Core/Inc/HAL_UART_Stream.h:27:7:HAL_UART_Stream::~HAL_UART_Stream()	16	static
+../Core/Inc/HAL_UART_Stream.h:27:7:virtual HAL_UART_Stream::~HAL_UART_Stream()	16	static
+../Core/Src/main.cpp:388:1:void __static_initialization_and_destruction_1()	8	static
+../Core/Src/main.cpp:388:1:cpp)	8	static
+../Core/Src/main.cpp:388:1:cpp)	8	static

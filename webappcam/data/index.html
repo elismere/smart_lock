@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32-S3 Security Hub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+    <style>
+        body { 
+            font-family: 'Inter', sans-serif; 
+            touch-action: manipulation;
+        }
+        .btn-glow:hover {
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.5), 0 0 5px rgba(59, 130, 246, 0.8);
+        }
+        .status-box::-webkit-scrollbar {
+            width: 8px;
+        }
+        .status-box::-webkit-scrollbar-track {
+            background: #2d3748; /* bg-gray-700 */
+        }
+        .status-box::-webkit-scrollbar-thumb {
+            background: #4a5568; /* bg-gray-600 */
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200 flex flex-col items-center justify-center min-h-screen p-4">
+
+    <div class="w-full max-w-2xl bg-gray-800 rounded-2xl shadow-2xl p-4 sm:p-6 space-y-6">
+        <h1 class="text-2xl sm:text-3xl font-bold text-center text-blue-400">Security Hub Control Panel</h1>
+
+        <!-- Video Stream -->
+        <div class="bg-black rounded-lg overflow-hidden border-2 border-gray-700 aspect-video flex items-center justify-center">
+            <!-- The 'src' attribute points to the stream endpoint on the ESP32 -->
+            <img id="stream" src="/stream" alt="Live Camera Feed" class="w-full h-auto">
+        </div>
+
+        <!-- Controls and Status -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Controls -->
+            <div class="bg-gray-700/50 p-4 rounded-lg flex flex-col items-center justify-center">
+                <h2 class="text-xl font-semibold mb-4">Actions</h2>
+                <button id="unlockButton" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg transition-all duration-300 btn-glow focus:outline-none focus:ring-4 focus:ring-blue-500/50">
+                    Unlock Door
+                </button>
+            </div>
+
+            <!-- Status -->
+            <div class="bg-gray-700/50 p-4 rounded-lg">
+                 <h2 class="text-xl font-semibold mb-2">System Status</h2>
+                 <div id="statusBox" class="bg-gray-800 rounded-md p-3 h-28 overflow-y-auto text-sm status-box">
+                    <!-- Status messages will be dynamically inserted here -->
+                 </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const unlockButton = document.getElementById('unlockButton');
+        const statusBox = document.getElementById('statusBox');
+        let ws;
+
+        function connectWebSocket() {
+            // Determine WebSocket protocol (ws:// or wss://)
+            const wsProtocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+            // Connect to the WebSocket endpoint on the ESP32
+            ws = new WebSocket(`${wsProtocol}//${window.location.host}/ws`);
+
+            ws.onopen = () => {
+                console.log('WebSocket connection established');
+                addStatusMessage('Connected to Security Hub.', 'success');
+            };
+
+            ws.onmessage = (event) => {
+                console.log('Message from server: ', event.data);
+                try {
+                    const data = JSON.parse(event.data);
+                    if (data.type === 'status') {
+                        addStatusMessage(data.message, 'info');
+                    }
+                } catch (e) {
+                    console.error('Error parsing JSON:', e);
+                    addStatusMessage(event.data, 'info'); // Display raw message if not JSON
+                }
+            };
+
+            ws.onclose = () => {
+                console.log('WebSocket connection closed. Reconnecting...');
+                addStatusMessage('Connection lost. Reconnecting...', 'error');
+                // Attempt to reconnect after 3 seconds
+                setTimeout(connectWebSocket, 3000);
+            };
+
+            ws.onerror = (error) => {
+                console.error('WebSocket error: ', error);
+                addStatusMessage('A connection error occurred.', 'error');
+                ws.close();
+            };
+        }
+
+        // Helper function to add new status messages to the UI
+        function addStatusMessage(message, type = 'info') {
+            const p = document.createElement('p');
+            const timestamp = `[${new Date().toLocaleTimeString()}] `;
+            p.textContent = timestamp + message;
+
+            // Apply different colors based on message type
+            if (type === 'success') {
+                p.className = 'text-green-400';
+            } else if (type === 'error') {
+                p.className = 'text-red-400';
+            } else if (type === 'action') {
+                p.className = 'text-yellow-400';
+            } else {
+                p.className = 'text-blue-300';
+            }
+            
+            // Add the new message to the top of the box
+            statusBox.prepend(p);
+
+            // Limit the number of messages to prevent the box from growing indefinitely
+            while (statusBox.children.length > 20) {
+                statusBox.removeChild(statusBox.lastChild);
+            }
+        }
+
+        // Add event listener to the unlock button
+        unlockButton.addEventListener('click', () => {
+            if (ws && ws.readyState === WebSocket.OPEN) {
+                console.log('Sending unlock command');
+                const command = JSON.stringify({ action: 'unlock' });
+                ws.send(command);
+                addStatusMessage('Sent remote unlock command.', 'action');
+            } else {
+                console.log('WebSocket is not connected.');
+                addStatusMessage('Cannot send command. Not connected.', 'error');
+            }
+        });
+
+        // --- Initial Load ---
+        addStatusMessage('Attempting to connect...', 'info');
+        connectWebSocket();
+    </script>
+
+</body>
+</html>
